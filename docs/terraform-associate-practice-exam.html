@@ -153,6 +153,10 @@
   .exp .verdict { font-weight: 700; }
   .exp .verdict.ok { color: var(--green); }
   .exp .verdict.ng { color: var(--red); }
+  .exp .ja {
+    display: block; margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
   #resultCard { display: none; border-left: 6px solid var(--purple); }
   #resultCard h2 { margin-top: 0; }
   .score-big { font-size: 2.2rem; font-weight: 800; }
@@ -161,7 +165,7 @@
   table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: .92rem; }
   th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
   th { background: var(--bg); }
-  td.num { text-align: right; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
   #quiz, #controls { display: none; }
   .toolbar { text-align: center; margin-top: 24px; }
   ul.tips { margin: 8px 0 0; padding-left: 20px; }
@@ -172,7 +176,7 @@
 
 <header>
   <h1>HashiCorp Terraform Associate (003) 模擬試験</h1>
-  <p>頻出トピック中心・全67問 / 制限時間70分 / 合格目安 70%</p>
+  <p>本番同様の英語出題・全67問 / 制限時間70分 / 合格目安 70% / 解説は英語+和訳</p>
 </header>
 
 <div id="timerbar">残り時間: <span id="timer">70:00</span></div>
@@ -181,12 +185,12 @@
 
   <div class="card" id="intro">
     <h2>試験について</h2>
-    <p>本試験は HashiCorp Certified: Terraform Associate (003) の出題範囲（9ドメイン）に沿った模擬試験です。実試験と同様に、単一選択・複数選択・正誤問題（True/False）が含まれます。</p>
+    <p>本試験は HashiCorp Certified: Terraform Associate (003) の出題範囲（9ドメイン）に沿った模擬試験です。<strong>実試験は英語で出題されるため、問題文・選択肢はすべて英語</strong>です。採点後の解説には英語と和訳の両方が付いています。</p>
     <ul class="tips">
       <li><strong>問題数:</strong> 67問（実試験は57問前後・約60分）</li>
       <li><strong>制限時間:</strong> 70分（時間切れ後も解答は続けられますが、本番を想定して時間内の完了を目指しましょう）</li>
       <li><strong>合格目安:</strong> 70%（47問以上の正解）</li>
-      <li><strong>採点:</strong> 「採点する」ボタンを押すと正誤と解説が表示され、ドメイン別の成績も確認できます</li>
+      <li><strong>出題形式:</strong> 単一選択・複数選択（Choose two/three）・正誤問題（True/False）</li>
       <li><strong>頻出テーマ:</strong> コアワークフロー（init / plan / apply / destroy）、state管理とリモートバックエンド、モジュール、変数と優先順位、<code>count</code> / <code>for_each</code>、<code>lifecycle</code>、import / state操作、HCP Terraform（Terraform Cloud）</li>
     </ul>
     <div class="toolbar">
@@ -201,7 +205,7 @@
     <div class="score-big" id="scoreLine"></div>
     <p id="passLine"></p>
     <div id="domainTable"></div>
-    <p style="margin-top:14px; color:var(--muted); font-size:.9rem;">各問題に解説が表示されています。間違えた問題のドメインを重点的に復習しましょう。</p>
+    <p style="margin-top:14px; color:var(--muted); font-size:.9rem;">各問題に解説（英語+和訳）が表示されています。間違えた問題のドメインを重点的に復習しましょう。</p>
   </div>
 
   <div class="toolbar" id="controls">
@@ -214,143 +218,143 @@
 
 <script>
 const QUESTIONS = [
-  // ── ドメイン1: IaCの概念 ─────────────────────────
+  // ── Domain 1: IaC Concepts ─────────────────────────
   {
-    domain: "1. IaCの概念",
+    domain: "1. IaC Concepts",
     type: "multi",
-    q: "Infrastructure as Code (IaC) の利点として正しいものをすべて選びなさい。（2つ選択）",
+    q: "Which of the following are benefits of Infrastructure as Code (IaC)? (Choose two)",
     choices: [
-      "インフラの構成をバージョン管理システムで管理し、変更履歴を追跡できる",
-      "同じ構成を何度適用しても同一の結果が得られる再現性がある",
-      "インフラの変更に一切の承認プロセスが不要になる",
-      "手動操作が増えるため、オペレーターのスキルが向上する"
+      "Infrastructure configuration can be stored in version control, providing a full history of changes",
+      "Applying the same configuration repeatedly produces the same, reproducible result",
+      "Infrastructure changes no longer require any approval process",
+      "More manual operations improve operator skills"
     ],
     answer: [0, 1],
-    exp: "IaCの主な利点は「コードとしてのバージョン管理」「再現性・冪等性」「レビューや自動化との統合」です。承認プロセスが不要になるわけではなく、むしろコードレビューとして組み込みやすくなります。"
+    exp: "The key benefits of IaC are versioned, reviewable configuration and reproducibility/idempotency. IaC does not remove approval processes — rather, it makes them easier to integrate as code review.<span class=\"ja\">【和訳】IaCの主な利点は「コードとしてのバージョン管理・レビュー」と「再現性・冪等性」です。承認プロセスが不要になるわけではなく、むしろコードレビューとして組み込みやすくなります。</span>"
   },
   {
-    domain: "1. IaCの概念",
+    domain: "1. IaC Concepts",
     type: "tf",
-    q: "【正誤問題】IaCを使うと、GUIでの手作業に比べてヒューマンエラーが減り、環境の複製（開発・ステージング・本番）が容易になる。",
+    q: "True or False: Compared to manual operations in a GUI, IaC reduces human error and makes it easier to replicate environments such as dev, staging, and production.",
     choices: ["True", "False"],
     answer: [0],
-    exp: "True。コード化された構成は同じ定義から複数環境を再現でき、手作業由来の設定ミスやドリフトを減らせます。"
+    exp: "True. Codified configuration lets you reproduce multiple environments from the same definition, reducing configuration mistakes and drift caused by manual work.<span class=\"ja\">【和訳】正しい。コード化された構成は同じ定義から複数環境を再現でき、手作業由来の設定ミスやドリフトを減らせます。</span>"
   },
   {
-    domain: "1. IaCの概念",
+    domain: "1. IaC Concepts",
     type: "single",
-    q: "「宣言型 (declarative)」のIaCツールの特徴として最も適切なものはどれか。",
+    q: "Which statement best describes a declarative IaC tool?",
     choices: [
-      "リソースを作成する手順を1ステップずつ命令として記述する",
-      "望ましい最終状態 (desired state) を記述し、ツールがそこへ到達する方法を決定する",
-      "実行のたびに毎回すべてのリソースを削除して作り直す",
-      "プログラミング言語のループや条件分岐を必ず使用する必要がある"
+      "You write step-by-step imperative instructions for creating each resource",
+      "You describe the desired end state, and the tool determines how to reach it",
+      "Every run deletes all resources and recreates them from scratch",
+      "You must always use loops and conditionals from a general-purpose programming language"
     ],
     answer: [1],
-    exp: "Terraformは宣言型ツールです。ユーザーは「あるべき状態」をHCLで記述し、Terraformが現在の状態との差分から必要な操作（作成・変更・削除）を決定します。"
+    exp: "Terraform is a declarative tool: you describe the desired state in HCL, and Terraform computes the necessary actions (create, update, destroy) by comparing it with the current state.<span class=\"ja\">【和訳】Terraformは宣言型ツールです。ユーザーは「あるべき状態」をHCLで記述し、Terraformが現在の状態との差分から必要な操作（作成・変更・削除）を決定します。</span>"
   },
   {
-    domain: "1. IaCの概念",
+    domain: "1. IaC Concepts",
     type: "single",
-    q: "Terraformの構成ファイルで主に使用される言語はどれか。",
-    choices: ["YAML", "JSON のみ", "HCL (HashiCorp Configuration Language)", "Python"],
+    q: "Which language is primarily used to write Terraform configuration files?",
+    choices: ["YAML", "JSON only", "HCL (HashiCorp Configuration Language)", "Python"],
     answer: [2],
-    exp: "TerraformはHCLを主に使用します。JSON形式（.tf.json）もサポートされますが、人間が読み書きする用途にはHCLが推奨されます。"
+    exp: "Terraform primarily uses HCL. A JSON variant (.tf.json) is also supported, but HCL is recommended for human-written configuration.<span class=\"ja\">【和訳】TerraformはHCLを主に使用します。JSON形式（.tf.json）もサポートされますが、人間が読み書きする用途にはHCLが推奨されます。</span>"
   },
 
-  // ── ドメイン2: Terraformの目的 ─────────────────────────
+  // ── Domain 2: Purpose of Terraform ─────────────────────────
   {
-    domain: "2. Terraformの目的",
+    domain: "2. Purpose of Terraform",
     type: "single",
-    q: "マルチクラウド戦略においてTerraformを使う最大の利点はどれか。",
+    q: "What is the primary benefit of using Terraform in a multi-cloud strategy?",
     choices: [
-      "1つのクラウドベンダーのAPIだけを深く学べばよい",
-      "単一のワークフローと言語 (HCL) で複数のクラウドプロバイダを横断的に管理できる",
-      "クラウド間でリソースが自動的に同期・複製される",
-      "各クラウドのコンソール操作が自動で記録される"
+      "You only need to learn one cloud vendor's API in depth",
+      "A single workflow and language (HCL) can manage resources across multiple cloud providers",
+      "Resources are automatically synchronized and replicated between clouds",
+      "All console operations in each cloud are automatically recorded"
     ],
     answer: [1],
-    exp: "Terraformはプロバイダプラグインを通じてAWS・Azure・GCPなど多数のプラットフォームを同じワークフロー・同じ言語で管理できます。リソースを自動でクラウド間複製する機能はありません。"
+    exp: "Through provider plugins, Terraform manages AWS, Azure, GCP, and many other platforms with the same workflow and language. It does not automatically replicate resources across clouds.<span class=\"ja\">【和訳】Terraformはプロバイダプラグインを通じて、AWS・Azure・GCPなど多数のプラットフォームを同じワークフロー・同じ言語で管理できます。クラウド間でリソースを自動複製する機能はありません。</span>"
   },
   {
-    domain: "2. Terraformの目的",
+    domain: "2. Purpose of Terraform",
     type: "single",
-    q: "Terraformのstate（状態）が果たす役割として正しいものはどれか。",
+    q: "What is the purpose of Terraform state?",
     choices: [
-      "構成ファイルの文法エラーを記録する",
-      "実世界のリソースと構成のマッピングを保持し、差分計算とメタデータ管理を可能にする",
-      "プロバイダのバイナリを保存する",
-      "クラウドの請求情報をキャッシュする"
+      "It records syntax errors in the configuration files",
+      "It maps real-world resources to your configuration and stores metadata needed to plan changes",
+      "It stores the provider binaries",
+      "It caches cloud billing information"
     ],
     answer: [1],
-    exp: "stateは「構成 ↔ 実リソース」の対応付け、リソース間の依存関係などのメタデータ、大規模構成でのパフォーマンス向上（キャッシュ）のために必須です。"
+    exp: "State is required to map configuration to real resources, track metadata such as resource dependencies, and improve performance for large configurations by acting as a cache.<span class=\"ja\">【和訳】stateは「構成 ↔ 実リソース」の対応付け、リソース間の依存関係などのメタデータの管理、大規模構成でのパフォーマンス向上（キャッシュ）のために必須です。</span>"
   },
   {
-    domain: "2. Terraformの目的",
+    domain: "2. Purpose of Terraform",
     type: "tf",
-    q: "【正誤問題】Terraformはクラウドインフラ専用であり、DNS、モニタリング、Kubernetes、SaaSサービスなどの管理には使用できない。",
+    q: "True or False: Terraform can only manage cloud infrastructure — it cannot manage DNS, monitoring, Kubernetes, or SaaS services.",
     choices: ["True", "False"],
     answer: [1],
-    exp: "False。プロバイダが存在すれば、DNS (Cloudflare等)、Kubernetes、Datadog、GitHubなどAPIを持つほぼあらゆるサービスを管理できます。"
+    exp: "False. As long as a provider exists, Terraform can manage almost any service with an API — Cloudflare DNS, Kubernetes, Datadog, GitHub, and many more.<span class=\"ja\">【和訳】誤り。プロバイダが存在すれば、DNS (Cloudflare等)、Kubernetes、Datadog、GitHubなど、APIを持つほぼあらゆるサービスを管理できます。</span>"
   },
 
-  // ── ドメイン3: Terraformの基礎 ─────────────────────────
+  // ── Domain 3: Terraform Basics ─────────────────────────
   {
-    domain: "3. Terraformの基礎",
+    domain: "3. Terraform Basics",
     type: "single",
-    q: "Terraformプロバイダについて正しい説明はどれか。",
+    q: "Which statement about Terraform providers is true?",
     choices: [
-      "すべてのプロバイダはTerraform本体のバイナリに同梱されている",
-      "プロバイダはterraform initの実行時にレジストリからダウンロードされるプラグインである",
-      "プロバイダはHashiCorp社のみが開発できる",
-      "1つの構成では1つのプロバイダしか使用できない"
+      "All providers are bundled inside the Terraform binary itself",
+      "Providers are plugins downloaded from a registry when you run terraform init",
+      "Only HashiCorp can develop providers",
+      "A configuration can use only one provider at a time"
     ],
     answer: [1],
-    exp: "プロバイダはTerraform本体とは別のプラグインで、terraform init時にTerraform Registryなどから取得されます。HashiCorp公式のほか、パートナーやコミュニティも開発でき、1構成で複数プロバイダを併用できます。"
+    exp: "Providers are plugins separate from the Terraform binary, fetched from the Terraform Registry (or other sources) during terraform init. They are developed by HashiCorp, partners, and the community, and one configuration can use many providers.<span class=\"ja\">【和訳】プロバイダはTerraform本体とは別のプラグインで、terraform init時にTerraform Registryなどから取得されます。HashiCorp公式のほか、パートナーやコミュニティも開発でき、1構成で複数プロバイダを併用できます。</span>"
   },
   {
-    domain: "3. Terraformの基礎",
+    domain: "3. Terraform Basics",
     type: "single",
-    q: "次の設定の <code>version = \"~> 4.16\"</code> が許容するバージョン範囲はどれか。\n\n<pre>terraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 4.16\"\n    }\n  }\n}</pre>",
+    q: "Given the following configuration, which provider versions does <code>version = \"~> 4.16\"</code> allow?\n\n<pre>terraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 4.16\"\n    }\n  }\n}</pre>",
     choices: [
-      "4.16 以上のすべてのバージョン（5.x を含む）",
-      "4.16 以上 5.0 未満（例: 4.16, 4.17, 4.99）",
-      "4.16 のみ",
-      "4.16 以下のすべてのバージョン"
+      "Any version 4.16 or newer, including 5.x",
+      "4.16 or newer, but less than 5.0 (e.g. 4.16, 4.17, 4.99)",
+      "Exactly 4.16 only",
+      "Any version up to and including 4.16"
     ],
     answer: [1],
-    exp: "「~>」は悲観的バージョン制約 (pessimistic constraint) で、最右端の桁の増加のみ許可します。~> 4.16 は >= 4.16, < 5.0 と同義です。"
+    exp: "\"~>\" is the pessimistic constraint operator: it allows only the rightmost version component to increment. ~> 4.16 is equivalent to >= 4.16, < 5.0.<span class=\"ja\">【和訳】「~>」は悲観的バージョン制約演算子で、最右端の桁の増加のみを許可します。~> 4.16 は >= 4.16, < 5.0 と同義です。</span>"
   },
   {
-    domain: "3. Terraformの基礎",
+    domain: "3. Terraform Basics",
     type: "single",
-    q: "Terraform CLI自体のバージョンを制約するにはどのブロック/引数を使うか。",
+    q: "Which block/argument constrains the version of the Terraform CLI itself?",
     choices: [
-      "provider ブロックの version 引数",
-      "terraform ブロックの required_version 引数",
-      "variable ブロックの validation 引数",
-      "resource ブロックの depends_on 引数"
+      "The version argument in a provider block",
+      "The required_version argument in the terraform block",
+      "The validation argument in a variable block",
+      "The depends_on argument in a resource block"
     ],
     answer: [1],
-    exp: "terraform { required_version = \">= 1.5.0\" } のように指定します。required_providers はプロバイダのバージョン制約用です。"
+    exp: "Use terraform { required_version = \">= 1.5.0\" }. The required_providers block constrains provider versions, not the CLI.<span class=\"ja\">【和訳】terraform { required_version = \">= 1.5.0\" } のように指定します。required_providers はプロバイダのバージョン制約用で、CLI自体には適用されません。</span>"
   },
   {
-    domain: "3. Terraformの基礎",
+    domain: "3. Terraform Basics",
     type: "single",
-    q: "<code>.terraform.lock.hcl</code>（依存関係ロックファイル）の説明として正しいものはどれか。",
+    q: "Which statement about the dependency lock file (<code>.terraform.lock.hcl</code>) is correct?",
     choices: [
-      "stateファイルのロック状況を記録するファイルで、バージョン管理にコミットしてはならない",
-      "選択されたプロバイダの正確なバージョンとチェックサムを記録し、バージョン管理にコミットすべきファイルである",
-      "モジュールのソースコードをキャッシュするファイルである",
-      "terraform planの実行結果を保存するファイルである"
+      "It records state lock status and must never be committed to version control",
+      "It records the exact selected provider versions and checksums, and should be committed to version control",
+      "It caches module source code",
+      "It stores the output of terraform plan"
     ],
     answer: [1],
-    exp: "ロックファイルはinit時に選択されたプロバイダバージョンとハッシュを固定し、チーム全員が同じバージョンを使えるようにします。Gitへのコミットが推奨されます。更新するには terraform init -upgrade を使います。"
+    exp: "The lock file pins the provider versions and hashes selected during init so the whole team uses the same versions. Committing it to Git is recommended; update it with terraform init -upgrade.<span class=\"ja\">【和訳】ロックファイルはinit時に選択されたプロバイダのバージョンとハッシュを固定し、チーム全員が同じバージョンを使えるようにします。Gitへのコミットが推奨され、更新には terraform init -upgrade を使います。</span>"
   },
   {
-    domain: "3. Terraformの基礎",
+    domain: "3. Terraform Basics",
     type: "single",
-    q: "すでにinit済みのディレクトリで、バージョン制約の範囲内でプロバイダを新しいバージョンに更新したい。実行すべきコマンドはどれか。",
+    q: "In an already-initialized directory, you want to upgrade providers to the newest versions allowed by your version constraints. Which command should you run?",
     choices: [
       "terraform refresh",
       "terraform init -upgrade",
@@ -358,35 +362,35 @@ const QUESTIONS = [
       "terraform providers update"
     ],
     answer: [1],
-    exp: "terraform init -upgrade は、制約の範囲内で利用可能な最新のプロバイダ/モジュールを再選択し、ロックファイルを更新します。"
+    exp: "terraform init -upgrade re-selects the newest available providers/modules within the constraints and updates the lock file.<span class=\"ja\">【和訳】terraform init -upgrade は、制約の範囲内で利用可能な最新のプロバイダ/モジュールを再選択し、ロックファイルを更新します。</span>"
   },
   {
-    domain: "3. Terraformの基礎",
+    domain: "3. Terraform Basics",
     type: "single",
-    q: "同じプロバイダを異なるリージョンで使い分けたい場合（例: AWSのus-east-1とap-northeast-1）、どの機能を使うか。",
+    q: "You need to use the same provider with different configurations (e.g. AWS in us-east-1 and ap-northeast-1). Which feature should you use?",
     choices: [
-      "provider ブロックの alias 引数",
-      "resource ブロックの region 引数を直接上書きする",
-      "terraform workspace を2つ作る",
-      "backend を2つ定義する"
+      "The alias argument in the provider block",
+      "Override the region argument directly in each resource block",
+      "Create two Terraform workspaces",
+      "Define two backend blocks"
     ],
     answer: [0],
-    exp: "provider \"aws\" { alias = \"tokyo\" region = \"ap-northeast-1\" } のように別名を付け、リソース側で provider = aws.tokyo と指定します。"
+    exp: "Define provider \"aws\" { alias = \"tokyo\" region = \"ap-northeast-1\" } and reference it from resources with provider = aws.tokyo.<span class=\"ja\">【和訳】provider \"aws\" { alias = \"tokyo\" region = \"ap-northeast-1\" } のように別名を付け、リソース側で provider = aws.tokyo と指定します。</span>"
   },
   {
-    domain: "3. Terraformの基礎",
+    domain: "3. Terraform Basics",
     type: "single",
-    q: "Terraformのデバッグログを有効にするための環境変数はどれか。",
+    q: "Which environment variable enables detailed debug logging in Terraform?",
     choices: ["TF_DEBUG", "TF_LOG", "TERRAFORM_TRACE", "TF_VERBOSE"],
     answer: [1],
-    exp: "TF_LOG に TRACE / DEBUG / INFO / WARN / ERROR を設定します（TRACEが最も詳細）。TF_LOG_PATH でログの出力先ファイルも指定できます。"
+    exp: "Set TF_LOG to TRACE / DEBUG / INFO / WARN / ERROR (TRACE is the most verbose). TF_LOG_PATH writes the logs to a file.<span class=\"ja\">【和訳】TF_LOG に TRACE / DEBUG / INFO / WARN / ERROR を設定します（TRACEが最も詳細）。TF_LOG_PATH でログの出力先ファイルも指定できます。</span>"
   },
 
-  // ── ドメイン4: コアワークフロー以外のCLI ─────────────────────────
+  // ── Domain 4: Outside the Core Workflow ─────────────────────────
   {
-    domain: "4. コアワークフロー外のCLI",
+    domain: "4. Outside Core Workflow",
     type: "single",
-    q: "Terraform管理外で作成された既存リソースを、CLIコマンドでstateに取り込むには何を実行するか。",
+    q: "Which CLI command brings an existing resource created outside Terraform under Terraform management (into state)?",
     choices: [
       "terraform refresh",
       "terraform import",
@@ -394,46 +398,46 @@ const QUESTIONS = [
       "terraform apply -import"
     ],
     answer: [1],
-    exp: "terraform import <アドレス> <ID> で既存リソースをstateに取り込みます。なお、対応するresourceブロックは自動生成されないため、事前に構成を書いておく必要があります（Terraform 1.5以降ではimportブロック+plan -generate-config-outも利用可能）。"
+    exp: "terraform import ADDRESS ID adds an existing resource to state. Note that the corresponding resource block is NOT generated automatically — you must write it first. (Terraform 1.5+ also offers the import block with plan -generate-config-out.)<span class=\"ja\">【和訳】terraform import <アドレス> <ID> で既存リソースをstateに取り込みます。対応するresourceブロックは自動生成されないため、事前に構成を書いておく必要があります（Terraform 1.5以降ではimportブロック+plan -generate-config-outも利用可能）。</span>"
   },
   {
-    domain: "4. コアワークフロー外のCLI",
+    domain: "4. Outside Core Workflow",
     type: "tf",
-    q: "【正誤問題】terraform import を実行すると、取り込んだリソースに対応するresourceブロックのHCLコードが自動的に生成される。",
+    q: "True or False: Running terraform import automatically generates the HCL resource block for the imported resource.",
     choices: ["True", "False"],
     answer: [1],
-    exp: "False。CLIのterraform importはstateへの取り込みのみを行い、構成コードは書かれません。ユーザー自身がresourceブロックを用意する必要があります。"
+    exp: "False. The CLI import command only writes to state; it does not write configuration. You must author the resource block yourself.<span class=\"ja\">【和訳】誤り。CLIのterraform importはstateへの取り込みのみを行い、構成コードは書かれません。resourceブロックはユーザー自身が用意する必要があります。</span>"
   },
   {
-    domain: "4. コアワークフロー外のCLI",
+    domain: "4. Outside Core Workflow",
     type: "single",
-    q: "特定のリソースだけを次回applyで強制的に再作成させたい。Terraform 0.15.2以降で推奨される方法はどれか。",
+    q: "You want to force a specific resource to be recreated on the next apply. What is the recommended approach since Terraform 0.15.2?",
     choices: [
-      "terraform taint を使う（現在も推奨）",
-      "terraform apply -replace=<リソースアドレス> を使う",
-      "stateファイルを手で編集して該当リソースを削除する",
-      "terraform destroy してから apply し直す"
+      "Use terraform taint (still the recommended method)",
+      "Use terraform apply -replace=<resource address>",
+      "Edit the state file by hand and delete the resource entry",
+      "Run terraform destroy and then apply again"
     ],
     answer: [1],
-    exp: "terraform taint は非推奨となり、terraform apply -replace=\"aws_instance.example\" のように-replaceオプションを使うことが推奨されています。planの段階で置換内容を確認できる点も利点です。"
+    exp: "terraform taint is deprecated; terraform apply -replace=\"aws_instance.example\" is recommended. A benefit is that the replacement is visible in the plan before you approve it.<span class=\"ja\">【和訳】terraform taint は非推奨となり、terraform apply -replace=\"aws_instance.example\" の使用が推奨されています。planの段階で置換内容を確認できる点も利点です。</span>"
   },
   {
-    domain: "4. コアワークフロー外のCLI",
+    domain: "4. Outside Core Workflow",
     type: "single",
-    q: "terraform state rm aws_instance.web を実行した場合の結果として正しいものはどれか。",
+    q: "What happens when you run <code>terraform state rm aws_instance.web</code>?",
     choices: [
-      "実際のEC2インスタンスが削除される",
-      "stateからの追跡が外れるだけで、実リソースは残る。次回planでは新規作成が提案される",
-      "構成ファイルからresourceブロックが削除される",
-      "リソースが別のワークスペースへ移動する"
+      "The actual EC2 instance is destroyed",
+      "The resource is removed from state only; the real resource remains, and the next plan will propose creating a new one",
+      "The resource block is deleted from the configuration files",
+      "The resource is moved to another workspace"
     ],
     answer: [1],
-    exp: "state rm はstate上の管理対象から外すだけで、クラウド上の実リソースには影響しません。構成にresourceブロックが残っていれば、次回planで「新規作成」と判断されます。"
+    exp: "state rm only stops tracking the resource in state; the real infrastructure is untouched. If the resource block remains in configuration, the next plan will treat it as a new resource to create.<span class=\"ja\">【和訳】state rm はstate上の管理対象から外すだけで、クラウド上の実リソースには影響しません。構成にresourceブロックが残っていれば、次回planで「新規作成」と判断されます。</span>"
   },
   {
-    domain: "4. コアワークフロー外のCLI",
+    domain: "4. Outside Core Workflow",
     type: "single",
-    q: "state のロックが異常終了などで残ってしまった場合に、手動でロックを解除するコマンドはどれか。",
+    q: "A state lock was left behind after a crashed run. Which command manually releases the lock?",
     choices: [
       "terraform unlock",
       "terraform force-unlock <LOCK_ID>",
@@ -441,12 +445,12 @@ const QUESTIONS = [
       "terraform init -unlock"
     ],
     answer: [1],
-    exp: "terraform force-unlock <LOCK_ID> を使います。他の実行が本当に走っていないことを確認してから使用すべき危険なコマンドです。"
+    exp: "Use terraform force-unlock <LOCK_ID>. It is a dangerous command — confirm that no other run is actually in progress before using it.<span class=\"ja\">【和訳】terraform force-unlock <LOCK_ID> を使います。他の実行が本当に走っていないことを確認してから使用すべき危険なコマンドです。</span>"
   },
   {
-    domain: "4. コアワークフロー外のCLI",
+    domain: "4. Outside Core Workflow",
     type: "single",
-    q: "実インフラの現状をstateに反映させたい（構成の変更は適用したくない）。現在推奨される方法はどれか。",
+    q: "You want to update state to match the real infrastructure without applying any configuration changes. What is the currently recommended method?",
     choices: [
       "terraform apply -refresh-only",
       "terraform destroy",
@@ -454,66 +458,66 @@ const QUESTIONS = [
       "terraform fmt -check"
     ],
     answer: [0],
-    exp: "従来のterraform refreshは非推奨となり、terraform apply -refresh-only（またはplan -refresh-only）が推奨されます。実リソースの状態を確認しながらstateだけを更新できます。"
+    exp: "The standalone terraform refresh command is deprecated; terraform apply -refresh-only (or plan -refresh-only) is recommended. It lets you review and approve state-only updates.<span class=\"ja\">【和訳】従来のterraform refreshは非推奨となり、terraform apply -refresh-only（またはplan -refresh-only）が推奨されます。実リソースの状態を確認しながらstateだけを更新できます。</span>"
   },
   {
-    domain: "4. コアワークフロー外のCLI",
+    domain: "4. Outside Core Workflow",
     type: "single",
-    q: "リソースのアドレスを変更（リネーム）したとき、リソースを再作成せずにstate上の名前を移すコマンドはどれか。",
+    q: "You renamed a resource in your configuration. Which command moves it in state so the resource is not destroyed and recreated?",
     choices: [
-      "terraform state mv <旧アドレス> <新アドレス>",
+      "terraform state mv <old address> <new address>",
       "terraform state rename",
       "terraform mv",
       "terraform state replace"
     ],
     answer: [0],
-    exp: "terraform state mv でstate上のアドレスを移動でき、リソースの破棄・再作成を回避できます（Terraform 1.1以降では構成内の moved ブロックでも同様のことが宣言的に行えます）。"
+    exp: "terraform state mv moves the address in state, avoiding destroy/recreate. (Since Terraform 1.1, the moved block can express the same thing declaratively in configuration.)<span class=\"ja\">【和訳】terraform state mv でstate上のアドレスを移動でき、リソースの破棄・再作成を回避できます（Terraform 1.1以降では構成内の moved ブロックでも同様のことが宣言的に行えます）。</span>"
   },
 
-  // ── ドメイン5: モジュール ─────────────────────────
+  // ── Domain 5: Modules ─────────────────────────
   {
-    domain: "5. モジュール",
+    domain: "5. Modules",
     type: "single",
-    q: "Terraformモジュールの説明として正しいものはどれか。",
+    q: "Which statement best describes a Terraform module?",
     choices: [
-      "単一の.tfファイルのことをモジュールと呼ぶ",
-      "複数のリソース定義をまとめて再利用可能にした、1つのディレクトリ内の構成ファイルの集合",
-      "プロバイダプラグインの別名",
-      "stateファイルを分割したもの"
+      "A single .tf file is called a module",
+      "A collection of configuration files in a directory, grouping multiple resources for reuse",
+      "Another name for a provider plugin",
+      "A partitioned piece of the state file"
     ],
     answer: [1],
-    exp: "モジュールは.tfファイルを含むディレクトリ単位の構成のまとまりです。terraformコマンドを実行するディレクトリの構成は「ルートモジュール」と呼ばれます。"
+    exp: "A module is a directory of .tf files treated as a unit. The configuration in the directory where you run Terraform is called the root module.<span class=\"ja\">【和訳】モジュールは.tfファイルを含むディレクトリ単位の構成のまとまりです。terraformコマンドを実行するディレクトリの構成は「ルートモジュール」と呼ばれます。</span>"
   },
   {
-    domain: "5. モジュール",
+    domain: "5. Modules",
     type: "multi",
-    q: "moduleブロックの source 引数に指定できるものをすべて選びなさい。（3つ選択）",
+    q: "Which of the following are valid values for a module block's source argument? (Choose three)",
     choices: [
-      "ローカルパス（例: ./modules/vpc）",
-      "Terraform Registry（例: terraform-aws-modules/vpc/aws）",
-      "Gitリポジトリ（例: git::https://example.com/vpc.git）",
-      "実行中のEC2インスタンスのIPアドレス"
+      "A local path (e.g. ./modules/vpc)",
+      "The Terraform Registry (e.g. terraform-aws-modules/vpc/aws)",
+      "A Git repository (e.g. git::https://example.com/vpc.git)",
+      "The IP address of a running EC2 instance"
     ],
     answer: [0, 1, 2],
-    exp: "sourceにはローカルパス、Terraform Registry、Git/GitHub、HTTP URL、S3/GCSバケットなどが指定できます。"
+    exp: "Valid sources include local paths, the Terraform Registry, Git/GitHub, HTTP URLs, and S3/GCS buckets.<span class=\"ja\">【和訳】sourceにはローカルパス、Terraform Registry、Git/GitHub、HTTP URL、S3/GCSバケットなどが指定できます。</span>"
   },
   {
-    domain: "5. モジュール",
+    domain: "5. Modules",
     type: "single",
-    q: "moduleブロックの version 引数について正しいものはどれか。",
+    q: "Which statement about the version argument in a module block is correct?",
     choices: [
-      "すべてのsourceタイプで必須である",
-      "レジストリ由来のモジュールでのみサポートされる。ローカルパスでは使用できない",
-      "Gitのブランチ名を指定するための引数である",
-      "モジュール内のTerraformバージョンを固定する"
+      "It is required for all source types",
+      "It is only supported for modules from a registry; it cannot be used with local paths",
+      "It specifies a Git branch name",
+      "It pins the Terraform version used inside the module"
     ],
     answer: [1],
-    exp: "versionはTerraform Registry（公開・プライベート）から取得するモジュール専用です。Gitの場合はURLの ?ref= でタグ等を指定し、ローカルパスにはバージョンの概念がありません。"
+    exp: "The version argument works only for modules from a (public or private) Terraform Registry. For Git sources use ?ref= in the URL; local paths have no version concept.<span class=\"ja\">【和訳】versionはTerraform Registry（公開・プライベート）から取得するモジュール専用です。Gitの場合はURLの ?ref= でタグ等を指定し、ローカルパスにはバージョンの概念がありません。</span>"
   },
   {
-    domain: "5. モジュール",
+    domain: "5. Modules",
     type: "single",
-    q: "子モジュール内で定義されたoutput値 \"vpc_id\" を、呼び出し側（moduleブロック名は \"network\"）から参照する正しい構文はどれか。",
+    q: "A child module called with the name \"network\" defines an output \"vpc_id\". How does the calling module reference it?",
     choices: [
       "output.network.vpc_id",
       "module.network.vpc_id",
@@ -521,53 +525,53 @@ const QUESTIONS = [
       "var.network.vpc_id"
     ],
     answer: [1],
-    exp: "呼び出し側からは module.<モジュール名>.<output名> で参照します。子モジュールが外部へ公開できる値はoutputとして宣言されたものだけです。"
+    exp: "The caller references child module outputs as module.<NAME>.<OUTPUT>. Only values declared as outputs are exposed outside the child module.<span class=\"ja\">【和訳】呼び出し側からは module.<モジュール名>.<output名> で参照します。子モジュールが外部へ公開できる値はoutputとして宣言されたものだけです。</span>"
   },
   {
-    domain: "5. モジュール",
+    domain: "5. Modules",
     type: "single",
-    q: "親モジュールから子モジュールへ値を渡す方法として正しいものはどれか。",
+    q: "How do you pass a value from a parent module into a child module?",
     choices: [
-      "子モジュール側で variable を宣言し、moduleブロックで引数として渡す",
-      "子モジュールは親のローカル変数へ自動的にアクセスできる",
-      "環境変数を経由する以外に方法はない",
-      "stateファイルを直接共有する"
+      "Declare a variable in the child module and pass it as an argument in the module block",
+      "Child modules automatically inherit the parent's local values",
+      "The only way is via environment variables",
+      "Share the state file directly"
     ],
     answer: [0],
-    exp: "モジュールへの入力は、子モジュール側のvariable宣言 + 呼び出し側moduleブロックの引数指定で行います。モジュール間で変数スコープは自動共有されません。"
+    exp: "Module inputs are declared as variables in the child module and supplied as arguments in the calling module block. Variable scope is not automatically shared between modules.<span class=\"ja\">【和訳】モジュールへの入力は、子モジュール側のvariable宣言と、呼び出し側moduleブロックでの引数指定で行います。モジュール間で変数スコープは自動共有されません。</span>"
   },
   {
-    domain: "5. モジュール",
+    domain: "5. Modules",
     type: "single",
-    q: "Terraform Public Registryで公開するモジュールのリポジトリ命名規則として正しいものはどれか。",
+    q: "What is the required repository naming convention for a module published to the public Terraform Registry?",
     choices: [
-      "terraform-<PROVIDER>-<NAME>（例: terraform-aws-vpc）",
+      "terraform-<PROVIDER>-<NAME> (e.g. terraform-aws-vpc)",
       "<NAME>-terraform-module",
       "tf-module-<NAME>",
-      "命名規則は存在しない"
+      "There is no naming convention"
     ],
     answer: [0],
-    exp: "公開レジストリのモジュールは terraform-<PROVIDER>-<NAME> という名前のGitHubリポジトリで、セマンティックバージョニングのタグ（x.y.z）を持つ必要があります。"
+    exp: "Public registry modules must live in a GitHub repository named terraform-<PROVIDER>-<NAME> and use semantic version tags (x.y.z).<span class=\"ja\">【和訳】公開レジストリのモジュールは terraform-<PROVIDER>-<NAME> という名前のGitHubリポジトリで、セマンティックバージョニングのタグ（x.y.z）を持つ必要があります。</span>"
   },
   {
-    domain: "5. モジュール",
+    domain: "5. Modules",
     type: "single",
-    q: "新しいモジュールをmoduleブロックで構成に追加した後、planを実行する前に必要な操作はどれか。",
+    q: "After adding a new module block to your configuration, what must you do before running terraform plan?",
     choices: [
-      "terraform init（または terraform get）でモジュールを取得する",
-      "terraform fmt を実行する",
-      "terraform state mv を実行する",
-      "何もしなくてよい。planが自動でダウンロードする"
+      "Run terraform init (or terraform get) to install the module",
+      "Run terraform fmt",
+      "Run terraform state mv",
+      "Nothing — plan downloads modules automatically"
     ],
     answer: [0],
-    exp: "モジュールの追加・変更後は terraform init（またはモジュールのみ取得するterraform get）が必要です。planはモジュールを自動ダウンロードしません。"
+    exp: "After adding or changing modules you must run terraform init (or terraform get, which fetches modules only). plan does not download modules automatically.<span class=\"ja\">【和訳】モジュールの追加・変更後は terraform init（またはモジュールのみ取得する terraform get）が必要です。planはモジュールを自動ダウンロードしません。</span>"
   },
 
-  // ── ドメイン6: コアワークフロー ─────────────────────────
+  // ── Domain 6: Core Workflow ─────────────────────────
   {
-    domain: "6. コアワークフロー",
+    domain: "6. Core Workflow",
     type: "single",
-    q: "Terraformのコアワークフローの正しい順序はどれか。",
+    q: "What is the correct order of the Terraform core workflow?",
     choices: [
       "Plan → Write → Apply",
       "Write → Plan → Apply",
@@ -575,64 +579,64 @@ const QUESTIONS = [
       "Write → Apply → Plan"
     ],
     answer: [1],
-    exp: "構成を書き (Write)、変更内容をプレビューし (Plan)、承認して適用する (Apply) がコアワークフローです。"
+    exp: "Write the configuration, preview the changes (Plan), then approve and apply them (Apply).<span class=\"ja\">【和訳】構成を書き (Write)、変更内容をプレビューし (Plan)、承認して適用する (Apply) がコアワークフローです。</span>"
   },
   {
-    domain: "6. コアワークフロー",
+    domain: "6. Core Workflow",
     type: "multi",
-    q: "terraform init が行う処理として正しいものをすべて選びなさい。（3つ選択）",
+    q: "Which of the following does terraform init do? (Choose three)",
     choices: [
-      "バックエンドの初期化",
-      "プロバイダプラグインのダウンロード",
-      "モジュールの取得",
-      "実インフラへの変更の適用"
+      "Initializes the backend",
+      "Downloads provider plugins",
+      "Installs modules",
+      "Applies changes to real infrastructure"
     ],
     answer: [0, 1, 2],
-    exp: "initは作業ディレクトリの初期化コマンドで、backend初期化・プロバイダ取得・モジュール取得を行います。インフラへの変更は行いません。"
+    exp: "init initializes the working directory: backend setup, provider installation, and module installation. It never changes real infrastructure.<span class=\"ja\">【和訳】initは作業ディレクトリの初期化コマンドで、backend初期化・プロバイダ取得・モジュール取得を行います。インフラへの変更は行いません。</span>"
   },
   {
-    domain: "6. コアワークフロー",
+    domain: "6. Core Workflow",
     type: "single",
-    q: "terraform validate が検証する内容として正しいものはどれか。",
+    q: "What does terraform validate check?",
     choices: [
-      "実際のクラウドリソースとstateの差分",
-      "構成ファイルの文法と内部整合性（引数名や型の妥当性など）",
-      "クラウド側のIAM権限が十分かどうか",
-      "コードのインデントスタイル"
+      "The difference between real cloud resources and state",
+      "The syntax and internal consistency of the configuration (argument names, types, etc.)",
+      "Whether your cloud IAM permissions are sufficient",
+      "Code indentation style"
     ],
     answer: [1],
-    exp: "validateは構成の文法的正しさと内部整合性をローカルで検証します。リモートAPIへのアクセスや実リソースとの比較は行いません。実行前にinitが必要です。"
+    exp: "validate checks configuration syntax and internal consistency locally. It does not access remote APIs or compare with real resources, and it requires init to have been run first.<span class=\"ja\">【和訳】validateは構成の文法的正しさと内部整合性をローカルで検証します。リモートAPIへのアクセスや実リソースとの比較は行いません。実行前にinitが必要です。</span>"
   },
   {
-    domain: "6. コアワークフロー",
+    domain: "6. Core Workflow",
     type: "single",
-    q: "terraform fmt の役割はどれか。",
+    q: "What does terraform fmt do?",
     choices: [
-      "構成ファイルを標準スタイルに整形する",
-      "構成の文法エラーを修正する",
-      "stateファイルを整形する",
-      "変数の値を検証する"
+      "Rewrites configuration files to the canonical style",
+      "Fixes syntax errors in the configuration",
+      "Formats the state file",
+      "Validates variable values"
     ],
     answer: [0],
-    exp: "fmtはHCLをインデント等の標準スタイルに揃えます。-check で差分の有無だけ確認、-recursive でサブディレクトリも対象にできます。文法エラーの検出はvalidateの役割です。"
+    exp: "fmt normalizes HCL to the standard style (indentation etc.). Use -check to only detect differences and -recursive for subdirectories. Detecting syntax errors is validate's job.<span class=\"ja\">【和訳】fmtはHCLをインデント等の標準スタイルに揃えます。-check で差分の有無だけ確認、-recursive でサブディレクトリも対象にできます。文法エラーの検出はvalidateの役割です。</span>"
   },
   {
-    domain: "6. コアワークフロー",
+    domain: "6. Core Workflow",
     type: "single",
-    q: "terraform plan の出力で、リソースの横に <code>-/+</code> と表示された。この意味はどれか。",
+    q: "In terraform plan output, a resource is marked with <code>-/+</code>. What does this mean?",
     choices: [
-      "リソースがインプレースで更新される",
-      "リソースが破棄されてから再作成される（置換）",
-      "リソースが削除のみされる",
-      "リソースに変更はない"
+      "The resource will be updated in place",
+      "The resource will be destroyed and then recreated (replaced)",
+      "The resource will only be destroyed",
+      "The resource has no changes"
     ],
     answer: [1],
-    exp: "-/+ は置換（destroy and re-create）を意味します。+は作成、-は削除、~はインプレース更新です。変更できない属性（例: 一部のリソースの名前変更）は置換になります。"
+    exp: "-/+ means replacement (destroy and re-create). + is create, - is destroy, ~ is update in place. Attributes that cannot be changed in place force replacement.<span class=\"ja\">【和訳】-/+ は置換（destroy and re-create）を意味します。+は作成、-は削除、~はインプレース更新です。変更できない属性は置換になります。</span>"
   },
   {
-    domain: "6. コアワークフロー",
+    domain: "6. Core Workflow",
     type: "single",
-    q: "plan結果をファイルに保存し、その内容を確実にそのまま適用したい。正しいコマンドの組み合わせはどれか。",
+    q: "You want to save a plan to a file and apply exactly that plan later. Which command combination is correct?",
     choices: [
       "terraform plan -out=tfplan → terraform apply tfplan",
       "terraform plan > tfplan.txt → terraform apply tfplan.txt",
@@ -640,12 +644,12 @@ const QUESTIONS = [
       "terraform plan --backup=tfplan → terraform apply --restore=tfplan"
     ],
     answer: [0],
-    exp: "-out=で保存したプランファイルをapplyに渡すと、plan時と全く同じ変更が適用されます（この場合、承認プロンプトは表示されません）。標準出力のリダイレクトでは適用できません。"
+    exp: "Passing a saved plan file (-out=) to apply guarantees exactly the planned changes are applied, with no approval prompt. Redirecting stdout does not produce an applicable plan.<span class=\"ja\">【和訳】-out=で保存したプランファイルをapplyに渡すと、plan時と全く同じ変更が適用されます（この場合、承認プロンプトは表示されません）。標準出力のリダイレクトでは適用できません。</span>"
   },
   {
-    domain: "6. コアワークフロー",
+    domain: "6. Core Workflow",
     type: "single",
-    q: "CI/CDパイプラインなど非対話環境で、承認プロンプトなしにapplyを実行するオプションはどれか。",
+    q: "Which option runs apply without the interactive approval prompt (e.g. in CI/CD)?",
     choices: [
       "terraform apply -force",
       "terraform apply -auto-approve",
@@ -653,25 +657,25 @@ const QUESTIONS = [
       "terraform apply -silent"
     ],
     answer: [1],
-    exp: "-auto-approve で対話的な承認をスキップできます。保存済みプランファイルを指定した場合も承認は求められません。"
+    exp: "-auto-approve skips interactive approval. Applying a saved plan file also skips the prompt.<span class=\"ja\">【和訳】-auto-approve で対話的な承認をスキップできます。保存済みプランファイルを指定した場合も承認は求められません。</span>"
   },
   {
-    domain: "6. コアワークフロー",
+    domain: "6. Core Workflow",
     type: "single",
-    q: "terraform destroy と同等の操作として正しいものはどれか。",
+    q: "Which command is equivalent to terraform destroy?",
     choices: [
       "terraform apply -destroy",
-      "terraform state rm ですべてのリソースを外す",
+      "Removing every resource with terraform state rm",
       "terraform plan -destroy",
-      ".tfファイルをすべて削除してinitし直す"
+      "Deleting all .tf files and running init again"
     ],
     answer: [0],
-    exp: "terraform destroyはterraform apply -destroyのエイリアスです。plan -destroyは破棄プランの表示のみで実行はしません。state rmは実リソースを残したまま管理から外すだけです。"
+    exp: "terraform destroy is an alias for terraform apply -destroy. plan -destroy only shows the destruction plan; state rm leaves real resources running, just untracked.<span class=\"ja\">【和訳】terraform destroyはterraform apply -destroyのエイリアスです。plan -destroyは破棄プランの表示のみで実行はしません。state rmは実リソースを残したまま管理から外すだけです。</span>"
   },
   {
-    domain: "6. コアワークフロー",
+    domain: "6. Core Workflow",
     type: "single",
-    q: "現在のstateに記録されているリソースの一覧（アドレス）を表示するコマンドはどれか。",
+    q: "Which command lists the resource addresses currently tracked in state?",
     choices: [
       "terraform state list",
       "terraform show -all",
@@ -679,87 +683,87 @@ const QUESTIONS = [
       "terraform providers"
     ],
     answer: [0],
-    exp: "terraform state list はstate内のリソースアドレス一覧を表示します。terraform show はstateやプランの内容を人間可読形式で表示、terraform output はoutput値のみを表示します。"
+    exp: "terraform state list shows resource addresses in state. terraform show renders state or a plan in human-readable form; terraform output prints only output values.<span class=\"ja\">【和訳】terraform state list はstate内のリソースアドレス一覧を表示します。terraform show はstateやプランを人間可読形式で表示、terraform output はoutput値のみを表示します。</span>"
   },
 
-  // ── ドメイン7: state管理 ─────────────────────────
+  // ── Domain 7: State Management ─────────────────────────
   {
-    domain: "7. state管理",
+    domain: "7. State Management",
     type: "single",
-    q: "バックエンドを明示的に設定しない場合、stateはどこに保存されるか。",
+    q: "If no backend is explicitly configured, where is state stored?",
     choices: [
-      "HCP Terraform (Terraform Cloud) に自動アップロードされる",
-      "カレントディレクトリの terraform.tfstate ファイル（localバックエンド）",
-      "~/.terraform.d/state ディレクトリ",
-      "メモリ上のみで、実行終了時に破棄される"
+      "Automatically uploaded to HCP Terraform (Terraform Cloud)",
+      "In terraform.tfstate in the current working directory (local backend)",
+      "In the ~/.terraform.d/state directory",
+      "Only in memory; it is discarded when the run finishes"
     ],
     answer: [1],
-    exp: "デフォルトはlocalバックエンドで、作業ディレクトリの terraform.tfstate に保存されます。"
+    exp: "The default is the local backend, which stores state in terraform.tfstate in the working directory.<span class=\"ja\">【和訳】デフォルトはlocalバックエンドで、作業ディレクトリの terraform.tfstate に保存されます。</span>"
   },
   {
-    domain: "7. state管理",
+    domain: "7. State Management",
     type: "multi",
-    q: "リモートバックエンド（例: S3、HCP Terraform）を使う利点をすべて選びなさい。（3つ選択）",
+    q: "Which are benefits of using a remote backend (e.g. S3, HCP Terraform)? (Choose three)",
     choices: [
-      "チームでstateを共有できる",
-      "state locking により同時実行による破損を防げる（対応バックエンドの場合）",
-      "機密情報を含むstateをローカルのディスクに置かずに済む",
-      "terraform planの実行が常に10倍高速になる"
+      "State can be shared across a team",
+      "State locking prevents corruption from concurrent runs (on supported backends)",
+      "Sensitive state data does not have to live on local disk",
+      "terraform plan is guaranteed to always run 10x faster"
     ],
     answer: [0, 1, 2],
-    exp: "リモートバックエンドの主な利点は共有・ロック・安全な保管（暗号化やアクセス制御）です。実行速度の保証はありません。"
+    exp: "Remote backends provide sharing, locking, and safer storage (encryption, access control). They make no guarantees about execution speed.<span class=\"ja\">【和訳】リモートバックエンドの主な利点は共有・ロック・安全な保管（暗号化やアクセス制御）です。実行速度の保証はありません。</span>"
   },
   {
-    domain: "7. state管理",
+    domain: "7. State Management",
     type: "tf",
-    q: "【正誤問題】リソースの属性としてパスワードなどの機密情報がある場合、それはstateファイルに平文で保存される可能性がある。",
+    q: "True or False: Sensitive values such as passwords may be stored in the state file in plain text.",
     choices: ["True", "False"],
     answer: [0],
-    exp: "True。stateには機密値が平文で含まれ得ます。そのためstateを暗号化するバックエンドの利用、アクセス制御、バージョン管理システムにコミットしないことが重要です。sensitive = true はCLI出力のマスクのみで、stateの中身は保護しません。"
+    exp: "True. State can contain secrets in plain text, so use a backend that encrypts state, restrict access, and never commit state to version control. sensitive = true only masks CLI output — it does not protect the state contents.<span class=\"ja\">【和訳】正しい。stateには機密値が平文で含まれ得ます。stateを暗号化するバックエンドの利用、アクセス制御、バージョン管理システムにコミットしないことが重要です。sensitive = true はCLI出力のマスクのみで、stateの中身は保護しません。</span>"
   },
   {
-    domain: "7. state管理",
+    domain: "7. State Management",
     type: "single",
-    q: "state locking の目的として正しいものはどれか。",
+    q: "What is the purpose of state locking?",
     choices: [
-      "stateファイルを暗号化する",
-      "複数の実行が同時にstateへ書き込んで破損することを防ぐ",
-      "stateファイルのサイズを圧縮する",
-      "特定のユーザーだけがplanを実行できるようにする"
+      "To encrypt the state file",
+      "To prevent concurrent runs from writing to state at the same time and corrupting it",
+      "To compress the state file",
+      "To allow only specific users to run plan"
     ],
     answer: [1],
-    exp: "ロックは書き込み操作の同時実行を防ぐ仕組みです。対応するバックエンド（例: S3+DynamoDB、HCP Terraform、Consul等）では自動的にロックが取得されます。"
+    exp: "Locking prevents concurrent write operations. Supported backends (S3+DynamoDB, HCP Terraform, Consul, etc.) acquire the lock automatically.<span class=\"ja\">【和訳】ロックは書き込み操作の同時実行を防ぐ仕組みです。対応するバックエンド（例: S3+DynamoDB、HCP Terraform、Consul等）では自動的にロックが取得されます。</span>"
   },
   {
-    domain: "7. state管理",
+    domain: "7. State Management",
     type: "single",
-    q: "backendブロックの設定を変更（例: localからS3へ移行）した後、最初に実行すべきコマンドはどれか。",
+    q: "After changing the backend configuration (e.g. migrating from local to S3), what should you run first?",
     choices: [
       "terraform apply",
-      "terraform init（state移行の確認プロンプトが表示される）",
+      "terraform init (you will be prompted to migrate existing state)",
       "terraform state push",
       "terraform refresh"
     ],
     answer: [1],
-    exp: "バックエンド設定の変更後は terraform init の再実行が必要で、既存stateを新しいバックエンドへ移行するか確認されます（-migrate-state オプション）。"
+    exp: "Backend changes require re-running terraform init, which prompts you to migrate the existing state to the new backend (see also the -migrate-state option).<span class=\"ja\">【和訳】バックエンド設定の変更後は terraform init の再実行が必要で、既存stateを新しいバックエンドへ移行するか確認されます（-migrate-state オプション）。</span>"
   },
   {
-    domain: "7. state管理",
+    domain: "7. State Management",
     type: "single",
-    q: "terraform workspace について正しい説明はどれか。",
+    q: "Which statement about Terraform CLI workspaces is correct?",
     choices: [
-      "workspaceを切り替えると構成ファイル(.tf)も切り替わる",
-      "同じ構成から複数の独立したstateを管理でき、terraform workspace new/selectで操作する",
-      "workspaceごとに異なるTerraformバージョンを使用できる",
-      "defaultワークスペースは不要なら削除できる"
+      "Switching workspaces also switches the configuration (.tf) files",
+      "They let one configuration manage multiple independent states, via terraform workspace new/select",
+      "Each workspace can use a different Terraform version",
+      "The default workspace can be deleted if unused"
     ],
     answer: [1],
-    exp: "CLI workspaceは同一構成で複数のstate（例: dev/stg/prod）を分ける仕組みです。構成ファイル自体は共通で、現在のworkspace名は terraform.workspace で参照できます。defaultワークスペースは削除できません。"
+    exp: "CLI workspaces separate multiple states (e.g. dev/stg/prod) for the same configuration. The configuration files are shared, the current name is available as terraform.workspace, and the default workspace cannot be deleted.<span class=\"ja\">【和訳】CLI workspaceは同一構成で複数のstateを分ける仕組みです。構成ファイル自体は共通で、現在のworkspace名は terraform.workspace で参照できます。defaultワークスペースは削除できません。</span>"
   },
   {
-    domain: "7. state管理",
+    domain: "7. State Management",
     type: "single",
-    q: "リモートのstateを標準出力に取得（ダウンロード）するコマンドはどれか。",
+    q: "Which command downloads the remote state and prints it to stdout?",
     choices: [
       "terraform state pull",
       "terraform state get",
@@ -767,12 +771,12 @@ const QUESTIONS = [
       "terraform state fetch"
     ],
     answer: [0],
-    exp: "terraform state pull はリモートstateを取得してstdoutに出力します。逆にローカルのstateをリモートへ上書きアップロードするのは terraform state push です（危険な操作なので注意）。"
+    exp: "terraform state pull fetches remote state to stdout. The reverse — overwriting remote state with a local file — is terraform state push (dangerous, use with care).<span class=\"ja\">【和訳】terraform state pull はリモートstateを取得してstdoutに出力します。逆にローカルのstateをリモートへ上書きアップロードするのは terraform state push です（危険な操作なので注意）。</span>"
   },
   {
-    domain: "7. state管理",
+    domain: "7. State Management",
     type: "single",
-    q: "別のTerraform構成（プロジェクト）のoutput値を読み取るために使用できるデータソースはどれか。",
+    q: "Which data source reads output values from another Terraform configuration's state?",
     choices: [
       "terraform_remote_state",
       "terraform_output_reader",
@@ -780,27 +784,27 @@ const QUESTIONS = [
       "external_state"
     ],
     answer: [0],
-    exp: "data \"terraform_remote_state\" で他構成のstateからroot moduleのoutputを読み取れます。ただしstate全体へのアクセス権が必要になるため、近年は必要な値だけを共有する方法（SSMパラメータやHCP Terraformのtfe_outputs等）も推奨されます。"
+    exp: "data \"terraform_remote_state\" reads root-module outputs from another configuration's state. Since it requires access to the entire state, alternatives that share only specific values (SSM parameters, tfe_outputs, etc.) are increasingly recommended.<span class=\"ja\">【和訳】data \"terraform_remote_state\" で他構成のstateからroot moduleのoutputを読み取れます。state全体へのアクセス権が必要になるため、必要な値だけを共有する方法（SSMパラメータやtfe_outputs等）も推奨されます。</span>"
   },
 
-  // ── ドメイン8: 構成の読み書き ─────────────────────────
+  // ── Domain 8: Read / Write Configuration ─────────────────────────
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "変数に値を与える方法のうち、優先順位が最も高いものはどれか。",
+    q: "Which method of setting a variable value has the HIGHEST precedence?",
     choices: [
-      "環境変数 TF_VAR_name",
-      "terraform.tfvars ファイル",
-      "コマンドラインの -var / -var-file オプション（後に指定したものが優先）",
-      "variableブロックの default 値"
+      "The TF_VAR_name environment variable",
+      "The terraform.tfvars file",
+      "The -var / -var-file command-line options (last one specified wins)",
+      "The default value in the variable block"
     ],
     answer: [2],
-    exp: "優先順位（低→高）: default < 環境変数TF_VAR_ < terraform.tfvars < terraform.tfvars.json < *.auto.tfvars（ファイル名順） < -var / -var-file。同じ変数が複数回指定された場合は最後の指定が勝ちます。"
+    exp: "Precedence (low → high): default < TF_VAR_ env vars < terraform.tfvars < terraform.tfvars.json < *.auto.tfvars (alphabetical) < -var / -var-file. When set multiple times, the last value wins.<span class=\"ja\">【和訳】優先順位（低→高）: default < 環境変数TF_VAR_ < terraform.tfvars < terraform.tfvars.json < *.auto.tfvars（ファイル名順） < -var / -var-file。同じ変数が複数回指定された場合は最後の指定が勝ちます。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "環境変数で変数 \"region\" に値を渡す正しい形式はどれか。",
+    q: "What is the correct way to set the variable \"region\" via an environment variable?",
     choices: [
       "export TERRAFORM_region=us-east-1",
       "export TF_VAR_region=us-east-1",
@@ -808,72 +812,72 @@ const QUESTIONS = [
       "export TF_region=us-east-1"
     ],
     answer: [1],
-    exp: "TF_VAR_<変数名> という環境変数で値を渡せます。変数名の大文字小文字は変数定義と一致させる必要があります。"
+    exp: "Use TF_VAR_<variable name>. The case of the variable name must match the declaration.<span class=\"ja\">【和訳】TF_VAR_<変数名> という環境変数で値を渡せます。変数名の大文字小文字は変数定義と一致させる必要があります。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "variableブロックで <code>sensitive = true</code> を設定した場合の効果として正しいものはどれか。",
+    q: "What is the effect of setting <code>sensitive = true</code> on a variable?",
     choices: [
-      "値が暗号化されてstateに保存される",
-      "planやapplyのCLI出力で値がマスクされる（stateには平文で保存される）",
-      "その変数はコマンドラインから指定できなくなる",
-      "値がメモリ上からも消去される"
+      "The value is stored encrypted in state",
+      "The value is masked in plan/apply CLI output (but still stored in plain text in state)",
+      "The variable can no longer be set from the command line",
+      "The value is wiped from memory"
     ],
     answer: [1],
-    exp: "sensitiveはUI/CLI出力上のマスクのみです。stateやplanファイルには平文で残るため、state自体の保護（暗号化・アクセス制御）が別途必要です。"
+    exp: "sensitive only masks values in UI/CLI output. The value remains in plain text in state and plan files, so the state itself must be protected separately (encryption, access control).<span class=\"ja\">【和訳】sensitiveはUI/CLI出力上のマスクのみです。stateやplanファイルには平文で残るため、state自体の保護（暗号化・アクセス制御）が別途必要です。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "次のうち、Terraformの変数の型 (type constraint) として<strong>存在しない</strong>ものはどれか。",
+    q: "Which of the following is NOT a valid Terraform type constraint?",
     choices: ["string", "list(number)", "map(string)", "float"],
     answer: [3],
-    exp: "Terraformの基本型はstring, number, boolで、複合型としてlist, set, map, object, tupleがあります。floatという型はなく、小数もnumber型で扱います。"
+    exp: "Terraform's primitive types are string, number, and bool, with complex types list, set, map, object, and tuple. There is no float type — decimals are handled by number.<span class=\"ja\">【和訳】Terraformの基本型はstring, number, boolで、複合型としてlist, set, map, object, tupleがあります。floatという型はなく、小数もnumber型で扱います。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "local values（locals）の説明として正しいものはどれか。",
+    q: "Which statement about local values (locals) is correct?",
     choices: [
-      "モジュールの外部から上書きできる入力値である",
-      "式に名前を付けて構成内で再利用するための値で、local.<名前> で参照する",
-      "環境変数から自動で読み込まれる",
-      "stateに保存されない一時的なリソースである"
+      "They are input values that can be overridden from outside the module",
+      "They give a name to an expression for reuse within the module, referenced as local.<NAME>",
+      "They are loaded automatically from environment variables",
+      "They are temporary resources not saved in state"
     ],
     answer: [1],
-    exp: "localsブロックで定義し、local.name で参照します。variableと異なり外部からの上書きはできず、繰り返し使う式に名前を付けるのが目的です。"
+    exp: "Locals are defined in a locals block and referenced as local.name. Unlike variables they cannot be set from outside; their purpose is naming repeated expressions.<span class=\"ja\">【和訳】localsブロックで定義し、local.name で参照します。variableと異なり外部からの上書きはできず、繰り返し使う式に名前を付けるのが目的です。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "data ブロック（データソース）の用途として正しいものはどれか。",
+    q: "What is the purpose of a data block (data source)?",
     choices: [
-      "新しいリソースを作成する",
-      "Terraform管理外の情報や他で定義された情報を読み取って構成内で参照する",
-      "stateファイルを削除する",
-      "プロバイダをインストールする"
+      "To create a new resource",
+      "To read information defined outside Terraform (or elsewhere) and reference it in the configuration",
+      "To delete the state file",
+      "To install a provider"
     ],
     answer: [1],
-    exp: "データソースは読み取り専用で、既存のAMI ID、VPC情報、アカウント情報などを取得して参照できます。参照は data.<型>.<名前>.<属性> の形式です。"
+    exp: "Data sources are read-only: they fetch existing information such as AMI IDs, VPC details, or account data. Reference them as data.<TYPE>.<NAME>.<ATTR>.<span class=\"ja\">【和訳】データソースは読み取り専用で、既存のAMI ID、VPC情報、アカウント情報などを取得して参照できます。参照は data.<型>.<名前>.<属性> の形式です。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "count と for_each の違いについて正しいものはどれか。",
+    q: "Which statement correctly describes the difference between count and for_each?",
     choices: [
-      "countはマップを受け取り、for_eachは数値を受け取る",
-      "countは数値でインデックス参照（[0], [1]...）、for_eachはマップ/文字列セットでキー参照になる",
-      "両者に違いはなく好みの問題である",
-      "for_eachはリソースには使えず、モジュール専用である"
+      "count takes a map and for_each takes a number",
+      "count takes an integer and is indexed ([0], [1]...), while for_each takes a map or set of strings and is keyed",
+      "There is no difference; it is a matter of preference",
+      "for_each cannot be used on resources — it is module-only"
     ],
     answer: [1],
-    exp: "countは整数を取りcount.indexで参照、for_eachはmapまたはset(string)を取りeach.key / each.valueで参照します。for_eachはキーで識別されるため、リストの途中要素を削除しても他のリソースが再作成されにくい利点があります。どちらもresourceとmoduleの両方で使えます。"
+    exp: "count takes an integer (count.index); for_each takes a map or set(string) (each.key / each.value). Because for_each instances are identified by key, removing a middle element does not force recreation of the others. Both work on resources and modules.<span class=\"ja\">【和訳】countは整数を取りcount.indexで参照、for_eachはmapまたはset(string)を取りeach.key / each.valueで参照します。for_eachはキーで識別されるため、途中要素を削除しても他のリソースが再作成されにくい利点があります。どちらもresourceとmoduleの両方で使えます。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "次の構成で作成されるリソースを参照する正しい構文はどれか。\n\n<pre>resource \"aws_instance\" \"web\" {\n  count = 3\n  # ...\n}</pre>",
+    q: "Given the following configuration, what is the correct way to reference one of the created instances?\n\n<pre>resource \"aws_instance\" \"web\" {\n  count = 3\n  # ...\n}</pre>",
     choices: [
       "aws_instance.web.1",
       "aws_instance.web[1]",
@@ -881,93 +885,93 @@ const QUESTIONS = [
       "resource.web[1]"
     ],
     answer: [1],
-    exp: "countを使ったリソースはリストになり、aws_instance.web[0] のようにインデックスで参照します。全体は aws_instance.web[*].id のようにsplat式で展開できます。"
+    exp: "Resources using count become a list, referenced by index like aws_instance.web[0]. The whole set can be expanded with a splat expression: aws_instance.web[*].id.<span class=\"ja\">【和訳】countを使ったリソースはリストになり、aws_instance.web[0] のようにインデックスで参照します。全体は aws_instance.web[*].id のようにsplat式で展開できます。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "lifecycle ブロックの create_before_destroy = true の効果はどれか。",
+    q: "What is the effect of create_before_destroy = true in a lifecycle block?",
     choices: [
-      "リソースの削除を完全に禁止する",
-      "置換が必要なとき、新しいリソースを先に作成してから古いものを削除する",
-      "applyのたびにリソースを再作成する",
-      "planの実行前にリソースを作成する"
+      "It completely prevents the resource from being destroyed",
+      "When replacement is needed, the new resource is created before the old one is destroyed",
+      "The resource is recreated on every apply",
+      "The resource is created before plan runs"
     ],
     answer: [1],
-    exp: "デフォルトの置換は「削除→作成」の順ですが、create_before_destroyで「作成→削除」に変わり、ダウンタイムを減らせます。削除自体を防ぐのは prevent_destroy です。"
+    exp: "Default replacement order is destroy-then-create; create_before_destroy flips it to create-then-destroy, reducing downtime. Preventing destruction entirely is prevent_destroy.<span class=\"ja\">【和訳】デフォルトの置換は「削除→作成」の順ですが、create_before_destroyで「作成→削除」に変わり、ダウンタイムを減らせます。削除自体を防ぐのは prevent_destroy です。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "lifecycleブロックで prevent_destroy = true が設定されたリソースを破棄しようとするとどうなるか。",
+    q: "What happens when you try to destroy a resource that has prevent_destroy = true in its lifecycle block?",
     choices: [
-      "警告が出るが破棄は実行される",
-      "planまたはapplyがエラーで失敗する",
-      "リソースがstateから自動的に除外される",
-      "確認プロンプトが2回表示される"
+      "A warning is shown but the destroy proceeds",
+      "The plan or apply fails with an error",
+      "The resource is automatically removed from state",
+      "The confirmation prompt is shown twice"
     ],
     answer: [1],
-    exp: "prevent_destroyが設定されたリソースの破棄を含むプランはエラーになります。データベースなど誤削除が致命的なリソースの保護に使いますが、構成からブロックごと削除された場合は保護されない点に注意が必要です。"
+    exp: "Any plan that includes destroying such a resource errors out. It protects critical resources like databases, but note it does not protect against removing the whole resource block from configuration.<span class=\"ja\">【和訳】prevent_destroyが設定されたリソースの破棄を含むプランはエラーになります。データベースなど誤削除が致命的なリソースの保護に使いますが、構成からブロックごと削除された場合は保護されない点に注意が必要です。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "Terraformが自動検出できない依存関係を明示的に指定するメタ引数はどれか。",
+    q: "Which meta-argument explicitly declares a dependency that Terraform cannot infer automatically?",
     choices: ["requires", "depends_on", "after", "link"],
     answer: [1],
-    exp: "Terraformは式の中の参照から依存関係を自動推論しますが、暗黙的な依存（例: IAMポリシーが先に必要）は depends_on = [...] で明示します。"
+    exp: "Terraform infers dependencies from references in expressions; hidden dependencies (e.g. an IAM policy that must exist first) are declared with depends_on = [...].<span class=\"ja\">【和訳】Terraformは式の中の参照から依存関係を自動推論しますが、暗黙的な依存（例: IAMポリシーが先に必要）は depends_on = [...] で明示します。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "dynamic ブロックの用途として正しいものはどれか。",
+    q: "What is a dynamic block used for?",
     choices: [
-      "リソース全体を条件付きで作成する",
-      "リソース内のネストブロック（例: security groupのingress）をコレクションから繰り返し生成する",
-      "実行時に任意のシェルコマンドを実行する",
-      "プロバイダを動的に切り替える"
+      "Conditionally creating an entire resource",
+      "Generating repeated nested blocks inside a resource (e.g. security group ingress rules) from a collection",
+      "Running arbitrary shell commands at apply time",
+      "Switching providers dynamically"
     ],
     answer: [1],
-    exp: "dynamicブロックは、リソース内の繰り返し可能なネストブロックをfor_each的に生成します。リソース自体の繰り返しにはcount/for_eachを使います。"
+    exp: "dynamic blocks generate repeatable nested blocks within a resource, for_each-style. To repeat the resource itself, use count or for_each.<span class=\"ja\">【和訳】dynamicブロックは、リソース内の繰り返し可能なネストブロックをfor_each的に生成します。リソース自体の繰り返しにはcount/for_eachを使います。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "tf",
-    q: "【正誤問題】Terraformでは組み込み関数に加えて、ユーザーが独自の関数を定義して使用できる。",
+    q: "True or False: In addition to built-in functions, Terraform allows users to define their own custom functions.",
     choices: ["True", "False"],
     answer: [1],
-    exp: "False。Terraformにはlookup(), merge(), file(), length()など多数の組み込み関数がありますが、ユーザー定義関数はサポートされていません。terraform consoleで関数の動作を試せます。"
+    exp: "False. Terraform has many built-in functions — lookup(), merge(), file(), length(), etc. — but user-defined functions are not supported. You can experiment with functions in terraform console.<span class=\"ja\">【和訳】誤り。Terraformにはlookup(), merge(), file(), length()など多数の組み込み関数がありますが、ユーザー定義関数はサポートされていません。terraform consoleで関数の動作を試せます。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "provisioner（例: remote-exec）についてHashiCorpが推奨する考え方はどれか。",
+    q: "What is HashiCorp's recommended stance on provisioners (e.g. remote-exec)?",
     choices: [
-      "構成管理の第一選択として積極的に使うべきである",
-      "最終手段 (last resort) であり、cloud-initやPacker等の代替手段を優先すべきである",
-      "セキュリティ上の理由で使用が禁止されている",
-      "terraform planの実行時に毎回実行される"
+      "They should be the first choice for configuration management",
+      "They are a last resort; alternatives such as cloud-init or Packer should be preferred",
+      "They are forbidden for security reasons",
+      "They run on every terraform plan"
     ],
     answer: [1],
-    exp: "provisionerはTerraformの宣言型モデルに沿わず失敗時の扱いも複雑なため「最終手段」とされています。イメージのベイク（Packer）やuser_data / cloud-initが推奨されます。実行は基本的にリソース作成時（creation-time）のみです。"
+    exp: "Provisioners don't fit Terraform's declarative model and complicate failure handling, so HashiCorp calls them a \"last resort.\" Prefer baked images (Packer) or user_data / cloud-init. By default they run only at creation time.<span class=\"ja\">【和訳】provisionerはTerraformの宣言型モデルに沿わず失敗時の扱いも複雑なため「最終手段」とされています。イメージのベイク（Packer）やuser_data / cloud-initが推奨されます。実行は基本的にリソース作成時のみです。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "output ブロックの用途として<strong>誤っている</strong>ものはどれか。",
+    q: "Which of the following is NOT a use of output blocks?",
     choices: [
-      "apply後に重要な値（IPアドレス等）をCLIに表示する",
-      "子モジュールの値を親モジュールへ公開する",
-      "terraform_remote_stateデータソース経由で他の構成から参照可能にする",
-      "変数に外部から値を注入する"
+      "Displaying important values (e.g. IP addresses) in the CLI after apply",
+      "Exposing values from a child module to its parent",
+      "Making values readable by other configurations via the terraform_remote_state data source",
+      "Injecting values into variables from outside"
     ],
     answer: [3],
-    exp: "外部からの値の注入はvariableの役割です。outputは値の公開・表示用で、sensitive = true でCLI表示をマスクすることもできます。"
+    exp: "Injecting external values is the role of variables. Outputs expose and display values, and can be marked sensitive = true to mask CLI display.<span class=\"ja\">【和訳】外部からの値の注入はvariableの役割です。outputは値の公開・表示用で、sensitive = true でCLI表示をマスクすることもできます。</span>"
   },
   {
-    domain: "8. 構成の読み書き",
+    domain: "8. Read/Write Configuration",
     type: "single",
-    q: "式や関数の動作を対話的に試すためのコマンドはどれか。",
+    q: "Which command starts an interactive console for evaluating Terraform expressions and functions?",
     choices: [
       "terraform console",
       "terraform repl",
@@ -975,40 +979,40 @@ const QUESTIONS = [
       "terraform debug"
     ],
     answer: [0],
-    exp: "terraform console は対話型コンソールを起動し、関数や式（例: length(var.list)）の評価結果をその場で確認できます。stateがある場合はリソース属性も参照できます。"
+    exp: "terraform console launches an interactive console where you can evaluate expressions like length(var.list). With state present, resource attributes can also be inspected.<span class=\"ja\">【和訳】terraform console は対話型コンソールを起動し、関数や式（例: length(var.list)）の評価結果をその場で確認できます。stateがある場合はリソース属性も参照できます。</span>"
   },
 
-  // ── ドメイン9: HCP Terraform ─────────────────────────
+  // ── Domain 9: HCP Terraform ─────────────────────────
   {
     domain: "9. HCP Terraform",
     type: "multi",
-    q: "HCP Terraform (旧Terraform Cloud) がOSS版のCLI単体と比べて提供する機能をすべて選びなさい。（3つ選択）",
+    q: "Which capabilities does HCP Terraform (formerly Terraform Cloud) provide beyond the open-source CLI alone? (Choose three)",
     choices: [
-      "リモート実行環境でのplan/apply",
-      "VCS（GitHub等）連携によるトリガー実行",
-      "stateの保存・バージョニングとアクセス制御",
-      "HCL以外の独自言語によるリソース定義"
+      "Remote execution of plan/apply",
+      "VCS-driven runs triggered from GitHub and other version control systems",
+      "State storage with versioning and access control",
+      "Defining resources in a proprietary non-HCL language"
     ],
     answer: [0, 1, 2],
-    exp: "HCP Terraformはリモート実行、VCS駆動ワークフロー、state管理、チーム権限管理、プライベートレジストリ、ポリシー適用などを提供します。言語はOSS版と同じHCLです。"
+    exp: "HCP Terraform adds remote runs, VCS-driven workflows, state management, team permissions, a private registry, and policy enforcement. The language is the same HCL as open source.<span class=\"ja\">【和訳】HCP Terraformはリモート実行、VCS駆動ワークフロー、state管理、チーム権限管理、プライベートレジストリ、ポリシー適用などを提供します。言語はOSS版と同じHCLです。</span>"
   },
   {
     domain: "9. HCP Terraform",
     type: "single",
-    q: "Sentinel などのポリシーチェック (policy as code) は、HCP Terraformの実行のどの段階で評価されるか。",
+    q: "At which stage of an HCP Terraform run are policy checks (e.g. Sentinel) evaluated?",
     choices: [
-      "planの前",
-      "planの後、applyの前",
-      "applyの後",
-      "initの最中"
+      "Before plan",
+      "After plan and before apply",
+      "After apply",
+      "During init"
     ],
     answer: [1],
-    exp: "ポリシーはplanの結果に対して評価され、合格した場合のみapplyに進めます。これにより「タグ必須」「特定インスタンスタイプ禁止」などの組織ルールを強制できます。"
+    exp: "Policies are evaluated against the plan result; only passing runs may proceed to apply. This enforces organizational rules such as mandatory tags or forbidden instance types.<span class=\"ja\">【和訳】ポリシーはplanの結果に対して評価され、合格した場合のみapplyに進めます。「タグ必須」「特定インスタンスタイプ禁止」などの組織ルールを強制できます。</span>"
   },
   {
     domain: "9. HCP Terraform",
     type: "single",
-    q: "CLIからHCP Terraformへ認証するためにAPIトークンを取得・保存するコマンドはどれか。",
+    q: "Which command obtains and saves an API token so the CLI can authenticate to HCP Terraform?",
     choices: [
       "terraform login",
       "terraform auth",
@@ -1016,41 +1020,41 @@ const QUESTIONS = [
       "terraform token create"
     ],
     answer: [0],
-    exp: "terraform login はブラウザ経由でAPIトークンを取得し、ローカルの credentials ファイルに保存します。"
+    exp: "terraform login obtains an API token via the browser and stores it in the local credentials file.<span class=\"ja\">【和訳】terraform login はブラウザ経由でAPIトークンを取得し、ローカルの credentials ファイルに保存します。</span>"
   },
   {
     domain: "9. HCP Terraform",
     type: "single",
-    q: "HCP Terraformのworkspaceと、CLIのworkspaceの違いとして正しいものはどれか。",
+    q: "How do HCP Terraform workspaces differ from CLI workspaces?",
     choices: [
-      "両者は完全に同じ概念である",
-      "HCP Terraformのworkspaceは構成・変数・state・実行履歴を持つ独立した管理単位だが、CLI workspaceは同一構成に紐づく複数のstateにすぎない",
-      "CLI workspaceの方が多機能である",
-      "HCP Terraformにはworkspaceという概念がない"
+      "They are exactly the same concept",
+      "An HCP Terraform workspace is an independent unit with its own configuration, variables, state, and run history, while a CLI workspace is just multiple states for one configuration",
+      "CLI workspaces are more feature-rich",
+      "HCP Terraform has no concept of workspaces"
     ],
     answer: [1],
-    exp: "HCP Terraformのworkspaceは変数、実行履歴、権限、通知などを持つ独立した作業単位です。CLI workspaceは1つの構成ディレクトリ内でstateを分けるだけの軽量な仕組みです。"
+    exp: "HCP Terraform workspaces carry variables, run history, permissions, and notifications as independent units of work. CLI workspaces are a lightweight mechanism to split state within a single configuration directory.<span class=\"ja\">【和訳】HCP Terraformのworkspaceは変数、実行履歴、権限、通知などを持つ独立した作業単位です。CLI workspaceは1つの構成ディレクトリ内でstateを分けるだけの軽量な仕組みです。</span>"
   },
   {
     domain: "9. HCP Terraform",
     type: "single",
-    q: "Terraform Enterprise がHCP Terraform (SaaS版) と異なる点として正しいものはどれか。",
+    q: "How does Terraform Enterprise differ from HCP Terraform (the SaaS offering)?",
     choices: [
-      "自社インフラにセルフホストでき、エアギャップ環境などの要件に対応できる",
-      "HCLではなくJSONしか使えない",
-      "state管理機能がない",
-      "無料で利用できる"
+      "It can be self-hosted on your own infrastructure, supporting requirements such as air-gapped environments",
+      "It only supports JSON, not HCL",
+      "It has no state management features",
+      "It is free to use"
     ],
     answer: [0],
-    exp: "Terraform EnterpriseはHCP Terraformのセルフホスト版で、データ常駐要件や隔離ネットワーク（エアギャップ）などコンプライアンス要件のある組織向けです。"
+    exp: "Terraform Enterprise is the self-hosted distribution of HCP Terraform, for organizations with data residency or isolated network (air gap) compliance requirements.<span class=\"ja\">【和訳】Terraform EnterpriseはHCP Terraformのセルフホスト版で、データ常駐要件や隔離ネットワーク（エアギャップ）などコンプライアンス要件のある組織向けです。</span>"
   },
   {
     domain: "9. HCP Terraform",
     type: "tf",
-    q: "【正誤問題】HCP Terraformのプライベートレジストリを使うと、組織内でのみ共有されるモジュールやプロバイダを公開できる。",
+    q: "True or False: The HCP Terraform private registry lets you publish modules and providers that are shared only within your organization.",
     choices: ["True", "False"],
     answer: [0],
-    exp: "True。プライベートレジストリにより、組織内限定でモジュール・プロバイダを共有し、バージョン管理された再利用可能なコンポーネントとして配布できます。"
+    exp: "True. The private registry distributes modules and providers within the organization as versioned, reusable components.<span class=\"ja\">【和訳】正しい。プライベートレジストリにより、組織内限定でモジュール・プロバイダを共有し、バージョン管理された再利用可能なコンポーネントとして配布できます。</span>"
   }
 ];
 
@@ -1137,8 +1141,8 @@ function grade() {
       : (selected.length === 0
           ? '<span class="verdict ng">✘ 未回答</span>'
           : '<span class="verdict ng">✘ 不正解</span>');
-    const answerText = answer.map(a => q.choices[a]).join("」「");
-    exp.innerHTML = `${verdict}　<strong>正答:</strong> 「${answerText}」<br>${q.exp}`;
+    const answerText = answer.map(a => q.choices[a]).join("” “");
+    exp.innerHTML = `${verdict}　<strong>正答:</strong> “${answerText}”<br>${q.exp}`;
 
     if (!domainStats[q.domain]) domainStats[q.domain] = { total: 0, correct: 0 };
     domainStats[q.domain].total++;
